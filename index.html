@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Journal de Trading</title>
+<style>
+  :root{
+    --bg:#0f1115;
+    --card:#1a1d24;
+    --border:#2a2e37;
+    --green:#22c55e;
+    --red:#ef4444;
+    --blue:#3b82f6;
+    --text:#e5e7eb;
+    --muted:#9ca3af;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    padding:20px;
+  }
+  h1{
+    text-align:center;
+    font-size:22px;
+    margin-bottom:24px;
+    letter-spacing:0.5px;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:16px;
+    max-width:1200px;
+    margin:0 auto;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:16px;
+  }
+  .card h2{
+    margin:0 0 12px 0;
+    font-size:18px;
+    text-align:center;
+  }
+  .row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:10px;
+  }
+  .label{
+    font-weight:600;
+    width:40px;
+  }
+  .tp .label{color:var(--green);}
+  .sl .label{color:var(--red);}
+  .count{
+    font-size:20px;
+    font-weight:700;
+    min-width:32px;
+    text-align:center;
+  }
+  .btns{
+    display:flex;
+    gap:6px;
+  }
+  button{
+    border:none;
+    border-radius:8px;
+    width:32px;
+    height:32px;
+    font-size:16px;
+    font-weight:700;
+    cursor:pointer;
+    color:#fff;
+  }
+  .plus{background:var(--green);}
+  .minus{background:var(--red);}
+  button:active{transform:scale(0.92);}
+  .divider{
+    border-top:1px solid var(--border);
+    margin:12px 0;
+  }
+  .netrow{
+    display:flex;
+    justify-content:space-between;
+    font-size:14px;
+    color:var(--muted);
+    margin-bottom:8px;
+  }
+  .net{font-weight:700;color:var(--text);}
+  .rrbox{
+    background:#12141a;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:10px;
+    margin-top:8px;
+  }
+  .rrtitle{
+    font-size:13px;
+    color:var(--muted);
+    margin-bottom:8px;
+    font-weight:600;
+  }
+  .rrinputrow{
+    display:flex;
+    gap:6px;
+    margin-bottom:8px;
+  }
+  .rrinputrow input{
+    flex:1;
+    background:#0f1115;
+    border:1px solid var(--border);
+    border-radius:8px;
+    color:var(--text);
+    padding:6px 8px;
+    font-size:14px;
+    width:60px;
+  }
+  .rrinputrow button{
+    background:var(--blue);
+    width:auto;
+    padding:0 12px;
+    border-radius:8px;
+    font-size:13px;
+  }
+  .rrstats{
+    display:flex;
+    justify-content:space-between;
+    font-size:13px;
+    color:var(--muted);
+    flex-wrap:wrap;
+    gap:6px;
+  }
+  .rrstats .val{color:var(--text);font-weight:700;}
+  .rrlist{
+    display:flex;
+    flex-wrap:wrap;
+    gap:4px;
+    margin-top:8px;
+    max-height:60px;
+    overflow-y:auto;
+  }
+  .rrchip{
+    background:#0f1115;
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:2px 6px;
+    font-size:11px;
+    display:flex;
+    align-items:center;
+    gap:4px;
+  }
+  .rrchip.pos{color:var(--green);}
+  .rrchip.neg{color:var(--red);}
+  .rrchip span.del{
+    cursor:pointer;
+    color:var(--muted);
+    font-weight:700;
+  }
+  .totals{
+    max-width:1200px;
+    margin:28px auto 0;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:16px 20px;
+  }
+  .totals h2{margin-top:0;text-align:center;}
+  .totalrow{
+    display:flex;
+    justify-content:space-around;
+    text-align:center;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .totalitem{min-width:90px;}
+  .totalitem .val{font-size:22px;font-weight:800;}
+  .totalitem .lbl{font-size:12px;color:var(--muted);}
+  .reset{
+    display:block;
+    margin:24px auto 0;
+    background:#374151;
+    padding:10px 18px;
+    border-radius:10px;
+    color:#fff;
+    border:none;
+    cursor:pointer;
+    font-size:14px;
+  }
+</style>
+</head>
+<body>
+
+<h1>📓 Journal de Trading</h1>
+
+<div class="grid" id="grid"></div>
+
+<div class="totals">
+  <h2>Total Global</h2>
+  <div class="totalrow">
+    <div class="totalitem"><div class="val" id="totalTP" style="color:var(--green)">0</div><div class="lbl">TP</div></div>
+    <div class="totalitem"><div class="val" id="totalSL" style="color:var(--red)">0</div><div class="lbl">SL</div></div>
+    <div class="totalitem"><div class="val" id="totalTrades">0</div><div class="lbl">Trades</div></div>
+    <div class="totalitem"><div class="val" id="totalWR">0%</div><div class="lbl">Winrate</div></div>
+    <div class="totalitem"><div class="val" id="totalRR" style="color:var(--blue)">0</div><div class="lbl">Somme RR</div></div>
+    <div class="totalitem"><div class="val" id="avgRR">0</div><div class="lbl">RR moyen</div></div>
+  </div>
+</div>
+
+<button class="reset" onclick="resetAll()">Réinitialiser tout</button>
+
+<script>
+const assets = ["NAS100","SPX500","US30","GER40","J225"];
+const STORAGE_KEY = "tradingJournalDataV2";
+
+function loadData(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(raw) return JSON.parse(raw);
+  const data = {};
+  assets.forEach(a => data[a] = {tp:0, sl:0, rr:[]});
+  return data;
+}
+
+let data = loadData();
+// migration si anciennes données sans rr
+assets.forEach(a => { if(!data[a].rr) data[a].rr = []; });
+
+function saveData(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function renderGrid(){
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  assets.forEach(a => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <h2>${a}</h2>
+      <div class="row tp">
+        <div class="label">TP</div>
+        <div class="count" id="${a}-tp">${data[a].tp}</div>
+        <div class="btns">
+          <button class="minus" onclick="change('${a}','tp',-1)">−</button>
+          <button class="plus" onclick="change('${a}','tp',1)">+</button>
+        </div>
+      </div>
+      <div class="row sl">
+        <div class="label">SL</div>
+        <div class="count" id="${a}-sl">${data[a].sl}</div>
+        <div class="btns">
+          <button class="minus" onclick="change('${a}','sl',-1)">−</button>
+          <button class="plus" onclick="change('${a}','sl',1)">+</button>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="netrow">
+        <span>Trades: <span id="${a}-total" class="net">0</span></span>
+        <span>Winrate: <span id="${a}-wr" class="net">0%</span></span>
+      </div>
+      <div class="rrbox">
+        <div class="rrtitle">RR réalisés</div>
+        <div class="rrinputrow">
+          <input type="number" step="0.1" id="${a}-rrinput" placeholder="ex: 1.5 ou -1">
+          <button onclick="addRR('${a}')">Ajouter</button>
+        </div>
+        <div class="rrstats">
+          <span>Somme: <span class="val" id="${a}-rrsum">0</span></span>
+          <span>Moyenne: <span class="val" id="${a}-rravg">0</span></span>
+        </div>
+        <div class="rrlist" id="${a}-rrlist"></div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function change(asset, type, delta){
+  data[asset][type] = Math.max(0, data[asset][type] + delta);
+  saveData();
+  updateDisplay();
+}
+
+function addRR(asset){
+  const input = document.getElementById(`${asset}-rrinput`);
+  const val = parseFloat(input.value);
+  if(isNaN(val)) return;
+  data[asset].rr.push(val);
+  input.value = "";
+  saveData();
+  updateDisplay();
+}
+
+function deleteRR(asset, idx){
+  data[asset].rr.splice(idx,1);
+  saveData();
+  updateDisplay();
+}
+
+function updateDisplay(){
+  let totalTP = 0, totalSL = 0, totalRRsum = 0, totalRRcount = 0;
+  assets.forEach(a => {
+    const tp = data[a].tp, sl = data[a].sl;
+    totalTP += tp;
+    totalSL += sl;
+    document.getElementById(`${a}-tp`).textContent = tp;
+    document.getElementById(`${a}-sl`).textContent = sl;
+    const total = tp + sl;
+    document.getElementById(`${a}-total`).textContent = total;
+    document.getElementById(`${a}-wr`).textContent = total ? Math.round((tp/total)*100) + "%" : "0%";
+
+    const rrArr = data[a].rr;
+    const rrSum = rrArr.reduce((s,v)=>s+v,0);
+    const rrAvg = rrArr.length ? rrSum/rrArr.length : 0;
+    document.getElementById(`${a}-rrsum`).textContent = rrSum.toFixed(2);
+    document.getElementById(`${a}-rravg`).textContent = rrAvg.toFixed(2);
+
+    const list = document.getElementById(`${a}-rrlist`);
+    list.innerHTML = "";
+    rrArr.forEach((v,idx) => {
+      const chip = document.createElement("div");
+      chip.className = "rrchip " + (v >= 0 ? "pos" : "neg");
+      chip.innerHTML = `${v > 0 ? "+" : ""}${v} <span class="del" onclick="deleteRR('${a}',${idx})">×</span>`;
+      list.appendChild(chip);
+    });
+
+    totalRRsum += rrSum;
+    totalRRcount += rrArr.length;
+  });
+  const totalTrades = totalTP + totalSL;
+  document.getElementById("totalTP").textContent = totalTP;
+  document.getElementById("totalSL").textContent = totalSL;
+  document.getElementById("totalTrades").textContent = totalTrades;
+  document.getElementById("totalWR").textContent = totalTrades ? Math.round((totalTP/totalTrades)*100) + "%" : "0%";
+  document.getElementById("totalRR").textContent = totalRRsum.toFixed(2);
+  document.getElementById("avgRR").textContent = totalRRcount ? (totalRRsum/totalRRcount).toFixed(2) : "0";
+}
+
+function resetAll(){
+  if(confirm("Réinitialiser tous les compteurs et RR ?")){
+    assets.forEach(a => data[a] = {tp:0, sl:0, rr:[]});
+    saveData();
+    updateDisplay();
+  }
+}
+
+renderGrid();
+updateDisplay();
+</script>
+
+</body>
+</html>
